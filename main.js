@@ -41,68 +41,183 @@ function download(name, content) {
   setTimeout(() => URL.revokeObjectURL(url), 3000);
 }
 
+function reveal(selector) {
+  if (reduced.matches || !('IntersectionObserver' in window)) return;
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries)
+        if (entry.isIntersecting) {
+          observer.unobserve(entry.target);
+          entry.target.animate(
+            [
+              { opacity: 0, transform: 'translate3d(0,24px,0)' },
+              { opacity: 1, transform: 'translate3d(0,0,0)' },
+            ],
+            { duration: 660, easing: 'cubic-bezier(.18,.7,.22,1)' },
+          );
+        }
+    },
+    { threshold: 0.08 },
+  );
+  $$(selector).forEach((el) => observer.observe(el));
+}
+function number(value, forms) {
+  const form = new Intl.PluralRules('ru-RU').select(value);
+  return value + ' ' + forms[form === 'one' ? 0 : form === 'few' ? 1 : 2];
+}
+
 const views = [
-  ['forest', 'Tent and campfire on a sunny hillside'],
-  ['lake', 'Canoe on a quiet lake in the early morning'],
-  ['cabin', 'Cedar cabin in the pines at dusk'],
+  ['forest', 'Шатёр и костёр на солнечной поляне'],
+  ['lake', 'Каноэ на тихом озере ранним утром'],
+  ['cabin', 'Домик в соснах в сумерках'],
 ];
 let frame = 0;
+function changeImage(el, id, alt) {
+  el.src = './assets/' + id + '.webp';
+  el.alt = alt;
+  if (!reduced.matches)
+    el.animate(
+      [
+        { opacity: 0.45, scale: 1.035 },
+        { opacity: 1, scale: 1 },
+      ],
+      { duration: 600, easing: 'ease-out' },
+    );
+}
 $$('.gallery button').forEach(
-  (btn, i) =>
+  (btn, j) =>
     (btn.onclick = () => {
-      frame = (frame + (i ? 1 : -1) + views.length) % views.length;
-      const image = $('.backdrop img');
-      const [src, alt] = views[frame];
-      image.src = './assets/' + src + '.webp';
-      image.alt = alt;
+      frame = (frame + (j ? 1 : -1) + views.length) % views.length;
+      changeImage($('.backdrop img'), ...views[frame]);
       $('.gallery small').textContent = '0' + (frame + 1) + ' / 03';
-      if (!reduced.matches)
-        image.animate(
-          [
-            { opacity: 0.35, transform: 'scale(1.04)' },
-            { opacity: 1, transform: 'none' },
-          ],
-          { duration: 720, easing: 'ease-out' },
-        );
     }),
 );
 const stays = [
   {
     id: 'field',
-    name: 'Meadow pitch',
+    name: 'Своя палатка',
     beds: 6,
     night: 38,
-    desc: 'Open grass, a level pitch and a long view of the ridge. Bring your own tent.',
+    desc: 'Ровная площадка среди луговых трав. Утром солнце заглядывает сюда первым.',
+    gear: ['Палатка и колышки', 'Спальник и коврик', 'Походная посуда'],
   },
   {
     id: 'forest',
-    name: 'Canvas hideaway',
+    name: 'Шатёр у озера',
     beds: 2,
     night: 115,
-    desc: 'A made-up queen bed, a lantern and two chairs facing the last of the evening light.',
+    desc: 'Большая застеленная кровать, тёплый свет фонаря и два кресла с видом на закат.',
+    gear: ['Тёплые носки', 'Кружки для чая'],
   },
   {
     id: 'cabin',
-    name: 'Cedar A-frame',
+    name: 'Домик в соснах',
     beds: 4,
     night: 185,
-    desc: 'A loft for two, a bunk room, a kitchenette and a hot shower of your own.',
+    desc: 'Спальня под крышей, двухъярусная кровать, своя кухня и горячий душ.',
+    gear: ['Домашние тапочки'],
   },
 ];
+const money = (n) => n.toLocaleString('ru-RU') + ' $';
+const nights = (n) => number(n, ['ночь', 'ночи', 'ночей']);
 $('.stays').innerHTML = stays
   .map(
     (s) => `<article>
-<img src="./assets/${s.id}.webp" alt="${s.name}" loading="lazy">
-<div><span>Up to ${s.beds} guests</span><strong>$${s.night} / night</strong></div>
+<img src="assets/${s.id}.webp" alt="${s.name}" loading="lazy">
+<div><span>До ${s.beds} гостей</span><strong>${money(s.night)} / ночь</strong></div>
 <h3>${s.name}</h3><p>${s.desc}</p>
-<button class="choose" aria-label="Plan a stay at the ${s.name}">Plan this stay <svg class="icon diagonal" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
+<button class="choose" aria-label="Выбрать вариант «${s.name}»">Выбрать <svg class="icon diagonal" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
 </article>`,
   )
   .join('');
-const form = $('#plan');
-const { arrival, departure, guests } = form.elements;
-const stay = $('#place'),
-  dialog = $('dialog');
+const rows = [
+  ['Место', 'Поляна', 'Шатёр', 'Домик'],
+  ['Гостей', 'до 6', 'до 2', 'до 4'],
+  ['Постель', 'Своя', 'Есть', 'Есть'],
+  ['Кухня', 'Костёр', 'Костёр', 'Своя'],
+  ['Душ', 'Общий', 'Общий', 'Свой'],
+  ['С собакой', 'Да', 'Нет', 'Нет'],
+  ['Цена за ночь', ...stays.map((s) => money(s.night))],
+];
+$('.matrix').innerHTML =
+  '<table>' +
+  rows
+    .map(
+      (row, j) =>
+        '<tr>' +
+        row
+          .map((cell, k) =>
+            !k || !j ? '<th>' + cell + '</th>' : '<td>' + cell + '</td>',
+          )
+          .join('') +
+        '</tr>',
+    )
+    .join('') +
+  '</table>';
+const places = [
+  [
+    'Поляна',
+    22,
+    31,
+    'field',
+    'На краю луга — стоянки для палаток. До общего душа пара минут по деревянному настилу.',
+  ],
+  [
+    'Домик',
+    45,
+    19,
+    'cabin',
+    'Тропа от въезда уводит вверх, в тихую часть лагеря. У каждого домика своя веранда.',
+  ],
+  [
+    'Шатёр',
+    57,
+    42,
+    'forest',
+    'Шатры спрятаны за деревьями на берегу. Отсюда ближе всего до утреннего купания.',
+  ],
+  [
+    'Причал',
+    72,
+    52,
+    'lake',
+    'Здесь берут каноэ и вёсла, а вечером провожают солнце за грядой холмов.',
+  ],
+  [
+    'Баня',
+    49,
+    76,
+    'sauna',
+    'Уединённая парная у воды. Здесь есть полотенца и терраса, где можно остыть с чашкой чая.',
+  ],
+];
+places.forEach(([name, x, y], j) => {
+  $('.pins').insertAdjacentHTML(
+    'beforeend',
+    `<button aria-label="${name}" style="left:${x}%;top:${y}%">${j + 1}</button>`,
+  );
+  $('.places').insertAdjacentHTML(
+    'beforeend',
+    `<button>${j + 1}. ${name}</button>`,
+  );
+});
+function spot(j) {
+  const [name, , , id, desc] = places[j];
+  for (const sel of ['.pins button', '.places button'])
+    $$(sel).forEach((el, i) => el.setAttribute('aria-pressed', i === j));
+  changeImage($('.place img'), id, name);
+  $('.place h3').textContent = name;
+  $('.place p').textContent = desc;
+}
+for (const sel of ['.pins button', '.places button'])
+  $$(sel).forEach((el, i) => (el.onclick = () => spot(i)));
+spot(0);
+const form = $('#plan'),
+  { arrival, departure, guests } = form.elements;
+const dialog = $('dialog'),
+  selector = $('#place'),
+  pack = $('.pack-stay');
+let selected = stays[1];
 const dateString = (d) =>
   [
     d.getFullYear(),
@@ -124,84 +239,217 @@ function ensureDates() {
   }
 }
 ensureDates();
-arrival.onchange = ensureDates;
-function formatted(date) {
-  return new Date(date.value + 'T12:00:00').toLocaleDateString('en-US', {
-    month: 'short',
+const length = () =>
+  Math.max(
+    1,
+    Math.round((departure.valueAsNumber - arrival.valueAsNumber) / 86400000) ||
+      1,
+  );
+const people = () => guests.selectedOptions[0].text;
+const fmt = (field) =>
+  new Date(field.value + 'T12:00:00').toLocaleDateString('ru-RU', {
     day: 'numeric',
+    month: 'short',
     year: 'numeric',
   });
+const activities = [
+  [
+    'hike',
+    'Тропа через луг',
+    'Маршрут до смотровой площадки и обратно. На прогулку заложите два часа.',
+    'Включено',
+    () => 0,
+  ],
+  [
+    'breakfast',
+    'Завтрак на веранде',
+    'Яичница, хлеб из печи, ягоды и кофе. Заказ на каждое утро для всех гостей.',
+    '14 $ с гостя за утро',
+    () => 14 * +guests.value * length(),
+  ],
+  [
+    'lake',
+    'Час на воде',
+    'Двухместные каноэ с вёслами и жилетами. Подберём нужное число лодок на одну прогулку.',
+    '24 $ за каноэ',
+    () => 24 * Math.ceil(guests.value / 2),
+  ],
+  [
+    'sauna',
+    'Баня у озера',
+    'Парная на всю компанию на полтора часа. Полотенца и травяной чай уже на месте.',
+    '65 $ за сеанс',
+    () => 65,
+  ],
+];
+const extras = new Set();
+$('.options').innerHTML = activities
+  .map(
+    ([id, title, desc, unit], j) =>
+      `<div><button aria-pressed="false" class="experience">${title}</button><div class="exp-info"><p>${desc}</p><strong>${unit}</strong>${j ? '<button class="include" data-extra="' + j + '"></button>' : ''}</div></div>`,
+  )
+  .join('');
+$('#extras').innerHTML = activities
+  .slice(1)
+  .map(
+    ([, title], j) =>
+      `<label><input data-extra="${j + 1}" type="checkbox">${title}<span></span></label>`,
+  )
+  .join('');
+function describe(j) {
+  $$('.experience').forEach((el, i) => {
+    el.setAttribute('aria-pressed', i === j);
+    el.nextElementSibling.hidden = j !== i;
+  });
+  changeImage($('.experiences img'), ...activities[j].slice(0, 2));
 }
-function update() {
-  const selected = stays.find((s) => s.id === stay.value);
-  const nights = Math.round(
-    (departure.valueAsNumber - arrival.valueAsNumber) / 86400000,
-  );
-  const cost = selected.night * nights;
-  const when =
-    formatted(arrival) +
-    ' – ' +
-    formatted(departure) +
+$$('.experience').forEach((b, j) => (b.onclick = () => describe(j)));
+describe(0);
+const cost = () => [...extras].reduce((sum, j) => sum + activities[j][4](), 0);
+function budget() {
+  const nightsCount = length();
+  const base = selected.night * nightsCount;
+  $$('.include').forEach((b) => {
+    const enabled = extras.has(+b.dataset.extra);
+    b.textContent = enabled ? 'Убрать из плана −' : 'Добавить в план +';
+    b.setAttribute('aria-pressed', enabled);
+  });
+  $$('#extras input').forEach((el) => {
+    const j = +el.dataset.extra;
+    el.checked = extras.has(j);
+    el.nextElementSibling.textContent = money(activities[j][4]());
+  });
+  $('.activity-end p').textContent =
+    people() +
     ' · ' +
-    guests.selectedOptions[0].text;
-  const estimate =
-    '$' +
-    selected.night +
+    nights(nightsCount) +
+    ' · Дополнения на ' +
+    money(cost());
+  $('#when').textContent =
+    fmt(arrival) + ' — ' + fmt(departure) + ' · ' + people();
+  $('.amount').innerHTML =
+    '<div>' +
+    nights(nightsCount) +
     ' × ' +
-    nights +
-    ' night' +
-    (nights === 1 ? '' : 's');
-  $('#when').textContent = when;
-  $('#preview').src = './assets/' + selected.id + '.webp';
+    money(selected.night) +
+    '<br>Дополнения ' +
+    money(cost()) +
+    '</div><strong>' +
+    money(base + cost()) +
+    '</strong>';
+}
+$$('[data-extra]').forEach(
+  (btn) =>
+    (btn.onclick = () => {
+      const j = +btn.dataset.extra;
+      extras.has(j) ? extras.delete(j) : extras.add(j);
+      budget();
+    }),
+);
+const common = [
+  'Куртка и свитер',
+  'Фонарь',
+  'Удобная обувь',
+  'Полотенце',
+  'Бутылка для воды',
+];
+const packed = new Set();
+const list = () => [...common, ...selected.gear];
+function progress() {
+  const n = list().filter((s) => packed.has(s)).length;
+  $('.packed').textContent = 'Собрано ' + n + ' из ' + list().length;
+}
+function chooseStay(s) {
+  selected = s;
+  pack.value = s.id;
+  $('.things').innerHTML = list()
+    .map(
+      (item) =>
+        `<label><input type="checkbox" ${packed.has(item) ? 'checked' : ''}><span>${item}</span></label>`,
+    )
+    .join('');
+  $$('.things input').forEach(
+    (el, j) =>
+      (el.onchange = () => {
+        const item = list()[j];
+        el.checked ? packed.add(item) : packed.delete(item);
+        progress();
+      }),
+  );
+  progress();
+  $('#preview').src = 'assets/' + selected.id + '.webp';
   $('#preview').alt = selected.name;
   $('#amenities').textContent = selected.desc;
-  $('.amount').innerHTML = estimate + ' <strong>$' + cost + '</strong>';
-  $('#save').onclick = () =>
-    download(
-      'pinewake-stay',
-      [
-        'PINEWAKE / ' + selected.name,
-        when,
-        selected.desc,
-        estimate + ' = $' + cost,
-        'Arrive 3–7 pm · Leave by 11 am',
-        'Bring layers, towels, a flashlight and food.',
-        'Illustrative plan only. No booking was made.',
-      ].join('\n'),
-    );
+  budget();
 }
+pack.replaceChildren(...stays.map((s) => new Option(s.name, s.id)));
+pack.onchange = () => chooseStay(stays[pack.selectedIndex]);
+arrival.onchange = () => {
+  ensureDates();
+  budget();
+};
+departure.onchange = budget;
+guests.onchange = budget;
 function openPlan(s) {
-  if (s && +guests.value > s.beds) {
-    guests.setCustomValidity(
-      'The ' +
-        s.name +
-        ' fits up to ' +
-        s.beds +
-        ' guests. Select a smaller group or choose another stay.',
-    );
+  if (!form.reportValidity()) return;
+  const available = stays.filter((item) => item.beds >= +guests.value);
+  if (s && !available.includes(s)) {
     guests.scrollIntoView({ block: 'center', behavior: 'instant' });
+    guests.setCustomValidity(
+      'Вместимость — до ' +
+        s.beds +
+        ' гостей. Измените число гостей или выберите другое жильё.',
+    );
     guests.reportValidity();
     guests.setCustomValidity('');
     return;
   }
-  if (!form.reportValidity()) return;
-  const options = stays.filter((item) => item.beds >= +guests.value);
-  stay.replaceChildren(
-    ...options.map(
-      (item) => new Option(item.name + ' · $' + item.night + '/night', item.id),
+  selector.replaceChildren(
+    ...available.map(
+      (a) => new Option(a.name + ' · ' + money(a.night) + '/ночь', a.id),
     ),
   );
-  if (s) stay.value = s.id;
-  update();
+  chooseStay(s || (available.includes(selected) ? selected : available[0]));
+  selector.value = selected.id;
   dialog.showModal();
+  dialog.scrollTop = 0;
 }
 form.onsubmit = (e) => {
   e.preventDefault();
   openPlan();
 };
-stay.onchange = update;
-$$('.choose').forEach((btn, j) => (btn.onclick = () => openPlan(stays[j])));
+selector.onchange = () =>
+  chooseStay(stays.find((s) => s.id === selector.value));
+$$('.stays .choose').forEach(
+  (btn, j) => (btn.onclick = () => openPlan(stays[j])),
+);
+$$('[data-open]').forEach((btn) => (btn.onclick = () => openPlan()));
 $('.change').onclick = () => {
   dialog.close();
   arrival.focus({ preventScroll: true });
 };
+$('#save').onclick = () =>
+  download(
+    'Пайнвейк — план поездки',
+    [
+      'ПАЙНВЕЙК · ' + selected.name,
+      $('#when').textContent,
+      'Заезд 15:00–19:00, выезд до 11:00',
+      selected.desc,
+      'Проживание — ' + money(selected.night * length()),
+      'Тропа через луг включена',
+      ...[...extras].map(
+        (j) => activities[j][1] + ' — ' + money(activities[j][4]()),
+      ),
+      'Итого ' + money(selected.night * length() + cost()),
+      'Осталось собрать',
+      list()
+        .filter((item) => !packed.has(item))
+        .join(', ') || 'Всё собрано!',
+      'Предварительный расчёт, бронирование не оформлено.',
+    ].join('\n'),
+  );
+chooseStay(selected);
+reveal(
+  '.opener,.welcome>div,.stays article,.trail,.journal,.activities h2,.checklist,.guide h2,.outro h2',
+);

@@ -1,16 +1,15 @@
-# Pinewake
+# Пайнвейк
 
-Woodland camping and a stay planner in the White Mountains. An independent design and development concept by Matvey Satanovskiy.
+Кемпинг в Белых горах. Можно сравнить жильё, изучить карту лагеря, подобрать даты и услуги, отметить собранные вещи и скачать смету с остатком списка.
 
-[View the site](https://matveysatana.github.io/pinewake-camp/)
+[Открыть сайт](https://matveysatana.github.io/pinewake-camp/)
 
-This is a static demo. The prices and offerings are illustrative. No payments, orders or reservations are processed. The downloadable text file is created entirely in your browser.
+Концепт Матвея Сатановского. Цены и предложения демонстрационные. Сайт ничего не отправляет на сервер, не принимает платежи и не оформляет реальные бронирования.
 
-## Running locally
+## Запуск
 
-Serve the project directory with any static HTTP server, for example `python -m http.server 8000`, then open http://localhost:8000. No build or API keys are required.
+Запустите в корне проекта статический HTTP-сервер командой `python -m http.server 8000` и откройте http://localhost:8000. Для GitHub Pages достаточно публикации корня ветки main. Отдельная сборка не требуется.
 
-## Assets
+## Ресурсы
 
-The imagery was generated for this concept. Font files are self-hosted with their licenses in `assets/`.
-
+Изображения сгенерированы для проекта. Шрифты и лицензии лежат в папке `assets`.
