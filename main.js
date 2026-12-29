@@ -1,3 +1,5 @@
+import { enableRequest, goToRequest } from './request.js';
+import { calendar, formatDate } from './dates.js';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -307,6 +309,7 @@ $$('.experience').forEach((b, j) => (b.onclick = () => describe(j)));
 describe(0);
 const cost = () => [...extras].reduce((sum, j) => sum + activities[j][4](), 0);
 function budget() {
+  syncRequest();
   const nightsCount = length();
   const base = selected.night * nightsCount;
   $$('.include').forEach((b) => {
@@ -389,7 +392,11 @@ arrival.onchange = () => {
   budget();
 };
 departure.onchange = budget;
-guests.onchange = budget;
+guests.onchange = () => {
+  if (selected.beds < +guests.value)
+    chooseStay(stays.find((s) => s.beds >= +guests.value));
+  else budget();
+};
 function openPlan(s) {
   if (!form.reportValidity()) return;
   const available = stays.filter((item) => item.beds >= +guests.value);
@@ -430,9 +437,9 @@ $('.change').onclick = () => {
 };
 $('#save').onclick = () =>
   download(
-    'Пайнвейк — план поездки',
+    'Тихая поляна — план поездки',
     [
-      'ПАЙНВЕЙК · ' + selected.name,
+      'ТИХАЯ ПОЛЯНА · ' + selected.name,
       $('#when').textContent,
       'Заезд 15:00–19:00, выезд до 11:00',
       selected.desc,
@@ -449,7 +456,127 @@ $('#save').onclick = () =>
       'Предварительный расчёт, бронирование не оформлено.',
     ].join('\n'),
   );
+const party = $('#party'),
+  lodging = $('#stay-type');
+party.innerHTML = guests.innerHTML;
+const when = $$('.period strong');
+const calendarView = calendar($('.dates'), {
+  min: arrival.min,
+  range: true,
+  onSelect(start, end) {
+    arrival.value = start;
+    ensureDates();
+    departure.value = end;
+    budget();
+  },
+});
+$('.trip-extras').innerHTML = activities
+  .slice(1)
+  .map(
+    ([, name], i) =>
+      '<label><input type="checkbox" value="' +
+      (i + 1) +
+      '">' +
+      name +
+      '<span></span></label>',
+  )
+  .join('');
+const options = $$('.trip-extras input');
+options.forEach(
+  (el) =>
+    (el.onchange = () => {
+      el.checked ? extras.add(+el.value) : extras.delete(+el.value);
+      budget();
+    }),
+);
+function syncRequest() {
+  const start = arrival.value,
+    end = departure.value;
+  const ready =
+    arrival.validity.valid && departure.validity.valid && start < end;
+  $('#trip-error').textContent = '';
+  when[0].textContent = formatDate(start);
+  when[1].textContent = formatDate(end);
+  $('.date-note').textContent = ready
+    ? 'Выберите новый заезд, чтобы изменить даты.'
+    : start
+      ? 'Теперь выберите день выезда.'
+      : 'Выберите дату заезда.';
+  party.value = guests.value;
+  lodging.replaceChildren(
+    ...stays.map((s) => {
+      const fits = s.beds >= Number(guests.value);
+      const option = new Option(
+        s.name + (fits ? '' : ' · до ' + s.beds + ' гостей'),
+        s.id,
+      );
+      option.disabled = !fits;
+      return option;
+    }),
+  );
+  if (selected.beds < +guests.value) lodging.selectedIndex = -1;
+  else lodging.value = selected.id;
+  options.forEach((el) => {
+    el.checked = extras.has(+el.value);
+    el.nextElementSibling.textContent = ready
+      ? money(activities[+el.value][4]())
+      : '—';
+  });
+  $('.payline span').textContent = ready
+    ? nights(length()) + ' · ' + money(selected.night) + ' за ночь'
+    : 'Выберите даты';
+  $('.payline strong').textContent = ready
+    ? money(selected.night * length() + cost())
+    : '—';
+}
+function syncDates() {
+  calendarView.sync(arrival.value, departure.value);
+}
+arrival.addEventListener('change', syncDates);
+departure.addEventListener('change', syncDates);
+party.onchange = () => {
+  guests.value = party.value;
+  guests.onchange();
+};
+lodging.onchange = () => chooseStay(stays.find((s) => s.id === lodging.value));
+$('#checkout').onclick = () => {
+  syncDates();
+  goToRequest(dialog);
+};
+enableRequest({
+  validate() {
+    const problem = $('#trip-error');
+    if (
+      !arrival.validity.valid ||
+      !departure.validity.valid ||
+      arrival.value >= departure.value
+    ) {
+      problem.textContent = 'Выберите заезд и более поздний день выезда.';
+      $('.dates .days button:not(:disabled)').focus();
+      return false;
+    }
+    if (!lodging.value || selected.beds < +party.value) {
+      problem.textContent = 'Выберите жильё по числу гостей.';
+      lodging.focus();
+      return false;
+    }
+    return true;
+  },
+  summary: () =>
+    selected.name +
+    ' · ' +
+    people() +
+    '\n' +
+    fmt(arrival) +
+    ' — ' +
+    fmt(departure) +
+    '\n' +
+    nights(length()) +
+    ' · ' +
+    money(selected.night * length() + cost()),
+});
+syncDates();
 chooseStay(selected);
 reveal(
-  '.opener,.welcome>div,.stays article,.trail,.journal,.activities h2,.checklist,.guide h2,.outro h2',
+  '.opener,.welcome>div,.stays article,.trail,.journal,.activities h2,.checklist,.guide h2,.trip-title h2,.trip-sheet',
 );

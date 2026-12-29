@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Пайнвейк — кемпинг у озера</title>
+    <title>Тихая поляна — кемпинг у озера</title>
     <meta
       name="description"
       content="Поляна для своей палатки, готовый шатёр и домик в Белых горах. Выберите жильё, даты, завтраки и отдых у воды."
@@ -11,6 +11,7 @@
     <link rel="icon" type="image/svg+xml" href="./mark.svg" />
     <link rel="preload" as="image" href="./assets/forest.webp" />
     <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./request.css" />
     <script type="module" src="./main.js"></script>
   </head>
   <body id="top">
@@ -27,28 +28,30 @@
           <a class="logo" href="#top"
             ><svg
               xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 70 52"
+              aria-hidden="true"
+              viewBox="0 0 76 60"
               fill="currentColor"
             >
-              <circle cx="46" cy="14" r="9" fill="#ffad57" />
+              <circle cx="47" cy="18" r="13" fill="#ffac54" />
               <path
-                d="M1 45 19 16l17 29H26l-7-14-8 14Zm36 0L21 16l7-12 24 41ZM43 45l12-21 13 21Z"
+                d="M2 45 16 24H9L23 4l13 20h-6l11 16-11 1-7-12-10 15zM45 40l10-14h-5l10-15 10 15h-5l10 19Q63 41 45 40Z"
               />
               <path
-                d="M2 48q14 3 32 0t32 0"
-                stroke="currentColor"
-                stroke-width="2"
+                d="M3 52Q38 39 73 52M22 56q16-5 32 0"
                 fill="none"
+                stroke="currentColor"
+                stroke-width="4"
+                stroke-linecap="round"
               /></svg
-            >Пайнвейк</a
+            >Тихая поляна</a
           >
           <nav id="nav">
             <a href="#stay">Жильё</a><a href="#map">Карта</a
             ><a href="#rhythm">Чем заняться</a
             ><a href="#guide">Перед поездкой</a>
           </nav>
-          <a class="outline" href="#plan"
-            >План поездки
+          <a class="outline" href="#request"
+            >Оставить заявку
             <svg class="icon diagonal" aria-hidden="true" viewBox="0 0 24 24">
               <path d="M5 19 19 5M6 5h13v13" /></svg></a
           ><button
@@ -760,42 +763,136 @@
             <summary>Как сохранить поездку?</summary>
             <p>
               Укажите даты и число гостей, выберите жильё и дополнения. Скачайте
-              расчёт вместе со списком вещей. Это концепт кемпинга, реальных
-              бронирований нет.
+              расчёт вместе со списком вещей. Изменить даты и отправить заявку
+              можно в конце страницы.
             </p>
           </details>
         </div>
       </section>
-      <section class="outro">
-        <h2>Встретимся <em>у костра</em></h2>
-        <button class="cta" data-open>
-          Составить план
-          <svg class="icon arrow" aria-hidden="true" viewBox="0 0 24 24">
-            <path d="M3 12h18m-7-7 7 7-7 7" />
+      <section id="request" class="inquiry" aria-label="Заявка на проживание">
+        <form class="wrap" method="dialog" novalidate tabindex="-1">
+          <div class="trip-title">
+            <span class="tag">07 / Ваша поездка</span>
+            <h2>Встретимся <em>у костра</em></h2>
+          </div>
+          <div class="trip-sheet">
+            <div class="date-panel">
+              <div class="period">
+                <div>Заезд<strong></strong></div>
+                <div>Выезд<strong></strong></div>
+              </div>
+              <div
+                class="dates"
+                role="group"
+                aria-label="Календарь поездки"
+              ></div>
+              <p class="date-note" aria-live="polite"></p>
+              <p id="trip-error" class="field-error" role="alert"></p>
+            </div>
+            <div class="trip-info">
+              <div class="lodging">
+                <label>Гости<select id="party"></select></label>
+                <label>Где остановиться<select id="stay-type"></select></label>
+              </div>
+              <div class="trip-extras"></div>
+              <div class="contacts">
+                <label
+                  >Имя<input
+                    type="text"
+                    autocomplete="given-name"
+                    required
+                    maxlength="60"
+                    data-contact
+                    aria-describedby="name-hint"
+                    placeholder="Анна" /><span
+                    class="field-error"
+                    id="name-hint"
+                    aria-live="polite"
+                  ></span
+                ></label>
+                <label
+                  >Электронная почта<input
+                    type="email"
+                    required
+                    autocomplete="email"
+                    inputmode="email"
+                    maxlength="254"
+                    data-contact
+                    aria-describedby="mail-hint"
+                    placeholder="anna@mail.ru" /><span
+                    class="field-error"
+                    id="mail-hint"
+                    aria-live="polite"
+                  ></span
+                ></label>
+              </div>
+              <div class="payline" aria-live="polite">
+                <span></span><strong></strong>
+              </div>
+              <button class="cta" type="submit">Отправить заявку</button>
+            </div>
+          </div>
+        </form>
+        <div class="sent" hidden role="status">
+          <svg
+            viewBox="0 0 72 72"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="36" cy="36" r="33" />
+            <path d="m22 37 10 10 19-22" />
           </svg>
-        </button>
+          <h2 tabindex="-1">Заявка отправлена!</h2>
+          <p></p>
+          <button type="button" class="cta">Новая заявка</button>
+        </div>
       </section>
     </main>
-    <footer>
+    <footer class="end">
       <div class="wrap">
-        <a class="logo" href="#top"
-          ><svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 70 52"
-            fill="currentColor"
+        <div class="sign">
+          <a class="logo" href="#top"
+            ><svg
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+              viewBox="0 0 76 60"
+              fill="currentColor"
+            >
+              <circle cx="47" cy="18" r="13" fill="#ffac54" />
+              <path
+                d="M2 45 16 24H9L23 4l13 20h-6l11 16-11 1-7-12-10 15zM45 40l10-14h-5l10-15 10 15h-5l10 19Q63 41 45 40Z"
+              />
+              <path
+                d="M3 52Q38 39 73 52M22 56q16-5 32 0"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="4"
+                stroke-linecap="round"
+              /></svg
+            >Тихая поляна</a
           >
-            <circle cx="46" cy="14" r="9" fill="#ffad57" />
-            <path
-              d="M1 45 19 16l17 29H26l-7-14-8 14Zm36 0L21 16l7-12 24 41ZM43 45l12-21 13 21Z"
-            />
-            <path
-              d="M2 48q14 3 32 0t32 0"
-              stroke="currentColor"
-              stroke-width="2"
-              fill="none"
-            /></svg
-          >Пайнвейк</a
-        ><span>Концепт кемпинга · Нью-Гэмпшир</span><a href="#top">Наверх ↑</a>
+          <p>Кемпинг в Белых горах</p>
+        </div>
+        <div class="directory">
+          <strong>Лагерь</strong><a href="#stay">Где жить</a
+          ><a href="#map">Карта лагеря</a><a href="#rhythm">День у озера</a>
+        </div>
+        <div class="directory">
+          <strong>Поездка</strong><a href="#packing">Список вещей</a
+          ><a href="#guide">Полезное</a><a href="#request">Оставить заявку</a>
+        </div>
+        <a class="up" href="#top" aria-label="Наверх"
+          ><svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+            <path d="M12 20V4m-7 7 7-7 7 7" /></svg
+        ></a>
+        <div class="endnote">
+          <p>© Тихая поляна · Концепт</p>
+          <p>Заезд с 15:00 · Выезд до 11:00</p>
+        </div>
       </div>
     </footer>
     <dialog aria-labelledby="plan-title">
@@ -803,7 +900,7 @@
         <svg class="icon close" aria-hidden="true" viewBox="0 0 24 24">
           <path d="M5 5l14 14M19 5 5 19" />
         </svg></button
-      ><span class="tag">Пайнвейк</span>
+      ><span class="tag">Тихая поляна</span>
       <h2 id="plan-title">Ваша поездка</h2>
       <p id="when"></p>
       <a href="#plan" class="change">Изменить даты или гостей</a>
@@ -812,15 +909,13 @@
       <p id="amenities"></p>
       <div id="extras"></div>
       <div class="amount" aria-live="polite"></div>
-      <button class="cta" id="save">
+      <button class="cta" id="checkout">К заявке</button
+      ><button id="save" class="download">
         Скачать план
         <svg class="icon save" aria-hidden="true" viewBox="0 0 24 24">
           <path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5" />
-        </svg></button
-      ><small
-        >Предварительная смета в долларах США. Это демонстрация без бронирования
-        и оплаты.</small
-      >
+        </svg>
+      </button>
     </dialog>
   </body>
 </html>

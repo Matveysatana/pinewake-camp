@@ -245,7 +245,7 @@ nav,
 .bottom,
 .gallery,
 .tag,
-form,
+#plan,
 label,
 .cta,
 .heading,
@@ -349,7 +349,7 @@ em {
   font-weight: 430;
   line-height: 1.53;
 }
-form {
+#plan {
   background: var(--paper);
   border-radius: 14px;
   color: var(--pine);
@@ -357,19 +357,19 @@ form {
   gap: 0;
   font-size: clamp(14px, 1.08vw, 20px);
 }
-form label {
+#plan label {
   padding: 0.15em 1.4em;
   gap: 0.85em;
   cursor: pointer;
 }
-form label + label {
+#plan label + label {
   border-left: var(--rule);
 }
-form label .icon {
+#plan label .icon {
   width: 1.5em;
   height: 1.5em;
 }
-form label span {
+#plan label span {
   font-size: 0.82em;
   font-weight: 600;
   color: #55695f;
@@ -647,7 +647,7 @@ dialog small {
   .wrap {
     width: 91%;
   }
-  form label {
+  #plan label {
     padding-inline: 0.8em;
   }
   .gallery small {
@@ -667,13 +667,13 @@ dialog small {
   }
 }
 @media (max-width: 975px) {
-  form label .icon {
+  #plan label .icon {
     display: none;
   }
   .gallery {
     gap: 6px;
   }
-  form {
+  #plan {
     padding: 10px;
   }
   .cta {
@@ -725,7 +725,7 @@ dialog small {
   .gallery small {
     display: block;
   }
-  form {
+  #plan {
     width: 100%;
     justify-content: space-around;
   }
@@ -845,22 +845,22 @@ dialog small {
   .gallery button:first-of-type {
     order: 0;
   }
-  form {
+  #plan {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
     padding: 12px;
   }
-  form label {
+  #plan label {
     padding: 1px 0.55em;
   }
-  form label:nth-child(3) {
+  #plan label:nth-child(3) {
     border: 0;
   }
-  form label span {
+  #plan label span {
     font-size: 12px;
   }
-  form label:nth-child(3) select {
+  #plan label:nth-child(3) select {
     width: 7em;
   }
   .cta {
@@ -940,16 +940,16 @@ dialog small {
   }
 }
 @media (max-width: 370px) {
-  form {
+  #plan {
     gap: 6px;
   }
-  form label span {
+  #plan label span {
     font-size: 11px;
   }
-  form label {
+  #plan label {
     padding-left: 0.45em;
   }
-  form label:nth-child(3) select {
+  #plan label:nth-child(3) select {
     width: 6em;
   }
   .cta {
@@ -1055,7 +1055,7 @@ nav a {
 .cta {
   font-size: 0.96em;
 }
-form {
+#plan {
   border-radius: 22px;
 }
 .welcome,
@@ -1285,17 +1285,6 @@ input[type='checkbox'] {
   opacity: 0.65;
   text-decoration: line-through;
 }
-.outro {
-  background:
-    linear-gradient(#09221c30, #0b251caf),
-    url('./assets/fire.webp') center 68% / cover;
-  color: #fff;
-  text-align: center;
-  padding: 10vw 5%;
-}
-.outro button {
-  margin: 2em auto 0;
-}
 dialog h2 {
   font-size: clamp(35px, 4vw, 46px);
 }
@@ -1353,7 +1342,7 @@ dialog .cta {
   .welcome {
     gap: 4vw;
   }
-  form label {
+  #plan label {
     padding-inline: 0.85em;
   }
 }
@@ -1511,9 +1500,6 @@ dialog .cta {
   th,
   td {
     padding: 0.9em 0.23em;
-  }
-  .outro {
-    padding: 92px 6%;
   }
   .cta {
     padding-inline: 1.15em;
