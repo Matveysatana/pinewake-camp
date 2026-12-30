@@ -8,6 +8,8 @@
       name="description"
       content="Поляна для своей палатки, готовый шатёр и домик в Белых горах. Выберите жильё, даты, завтраки и отдых у воды."
     />
+    <link rel="alternate" hreflang="en" href="./en/" />
+    <link rel="alternate" hreflang="ru" href="./" />
     <link rel="icon" type="image/svg+xml" href="./mark.svg" />
     <link rel="preload" as="image" href="./assets/forest.webp" />
     <link rel="stylesheet" href="./styles.css" />
@@ -49,6 +51,7 @@
             <a href="#stay">Жильё</a><a href="#map">Карта</a
             ><a href="#rhythm">Чем заняться</a
             ><a href="#guide">Перед поездкой</a>
+          <a href="./en/" hreflang="en" lang="en" aria-label="English version">EN</a>
           </nav>
           <a class="outline" href="#request"
             >Оставить заявку
@@ -763,7 +766,7 @@
             <summary>Как сохранить поездку?</summary>
             <p>
               Укажите даты и число гостей, выберите жильё и дополнения. Скачайте
-              расчёт вместе со списком вещей. Изменить даты и отправить заявку
+              расчёт вместе со списком вещей. Изменить даты и посмотреть демо-заявку
               можно в конце страницы.
             </p>
           </details>
@@ -795,11 +798,12 @@
                 <label>Где остановиться<select id="stay-type"></select></label>
               </div>
               <div class="trip-extras"></div>
+              <p class="demo-note"><strong>Демо: данные не отправляются</strong><br>Контактные данные приведены для примера; личные данные вводить не нужно.</p>
               <div class="contacts">
                 <label
                   >Имя<input
                     type="text"
-                    autocomplete="given-name"
+                    autocomplete="off" readonly value="Анна"
                     required
                     maxlength="60"
                     data-contact
@@ -814,12 +818,12 @@
                   >Электронная почта<input
                     type="email"
                     required
-                    autocomplete="email"
+                    autocomplete="off" readonly value="anna@example.com"
                     inputmode="email"
                     maxlength="254"
                     data-contact
                     aria-describedby="mail-hint"
-                    placeholder="anna@mail.ru" /><span
+                    placeholder="anna@example.com" /><span
                     class="field-error"
                     id="mail-hint"
                     aria-live="polite"
@@ -829,7 +833,7 @@
               <div class="payline" aria-live="polite">
                 <span></span><strong></strong>
               </div>
-              <button class="cta" type="submit">Отправить заявку</button>
+              <button class="cta" type="submit">Посмотреть подтверждение</button>
             </div>
           </div>
         </form>
@@ -846,9 +850,9 @@
             <circle cx="36" cy="36" r="33" />
             <path d="m22 37 10 10 19-22" />
           </svg>
-          <h2 tabindex="-1">Заявка отправлена!</h2>
+          <h2 tabindex="-1">Демо-заявка завершена</h2>
           <p></p>
-          <button type="button" class="cta">Новая заявка</button>
+          <button type="button" class="cta">Новая демо-заявка</button>
         </div>
       </section>
     </main>

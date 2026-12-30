@@ -535,3 +535,7 @@ footer.end .wrap {
 .inquiry .sent {
   color: var(--paper);
 }
+
+.demo-note { font-size: .9rem; line-height: 1.5; margin: 1rem 0 .75rem; }
+.demo-note strong { font-weight: 700; }
+.contacts input[readonly] { cursor: default; }

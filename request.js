@@ -23,7 +23,7 @@ export function enableRequest({ validate, summary, reset }) {
         value.includes('..') ||
         !/\.[a-z]{2,}$/i.test(domain)
       )
-        return 'Проверьте адрес, например anna@mail.ru';
+        return 'Проверьте адрес, например anna@example.com';
     } else {
       if (!value) return 'Укажите имя';
       if (
@@ -52,7 +52,7 @@ export function enableRequest({ validate, summary, reset }) {
     success.hidden = true;
     form.hidden = false;
     fields.forEach((field) => {
-      field.value = '';
+      field.value = field.defaultValue;
       field.removeAttribute('aria-invalid');
       document.getElementById(
         field.getAttribute('aria-describedby'),
@@ -78,7 +78,7 @@ export function enableRequest({ validate, summary, reset }) {
       return;
     }
     const receipt = summary();
-    submit.textContent = 'Отправляем…';
+    submit.textContent = 'Готовим подтверждение…';
     form.inert = true;
     form.setAttribute('aria-busy', 'true');
     setTimeout(() => {
@@ -89,7 +89,7 @@ export function enableRequest({ validate, summary, reset }) {
       success.querySelector('p').textContent = receipt;
       success.hidden = false;
       fields.forEach((f) => {
-        f.value = '';
+        f.value = f.defaultValue;
       });
       title.focus({ preventScroll: true });
       success.scrollIntoView({ block: 'center' });
